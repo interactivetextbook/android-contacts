@@ -1,11 +1,25 @@
 package ru.yandex.practicum.contacts.presentation.ui.components
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.*
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,9 +33,9 @@ fun <T> CommonBottomSheet(
     title: String,
     items: List<T>,
     selectedItems: Set<T>,
-    onItemsSelected: (Set<T>) -> Unit,
+    onSelectionChange: (Set<T>) -> Unit,
     onDismiss: () -> Unit,
-    itemContent: @Composable (T, Boolean) -> Unit
+    itemContent: @Composable (item: T) -> Unit
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -64,12 +78,9 @@ fun <T> CommonBottomSheet(
                             .padding(vertical = 4.dp),
                         onClick = {
                             val newSelection = selectedItems.toMutableSet()
-                            if (isSelected) {
-                                newSelection.remove(item)
-                            } else {
-                                newSelection.add(item)
-                            }
-                            onItemsSelected(newSelection)
+                            if (isSelected) newSelection.remove(item)
+                            else newSelection.add(item)
+                            onSelectionChange(newSelection)
                         },
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer
@@ -77,10 +88,27 @@ fun <T> CommonBottomSheet(
                             MaterialTheme.colorScheme.surface
                         }
                     ) {
-                        itemContent(item, isSelected)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = isSelected,
+                                onCheckedChange = { checked ->
+                                    val newSelection = selectedItems.toMutableSet()
+                                    if (checked) newSelection.add(item)
+                                    else newSelection.remove(item)
+                                    onSelectionChange(newSelection)
+                                }
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            itemContent(item)
+                        }
                     }
                 }
             }
         }
     }
-} 
+}
